@@ -21,6 +21,7 @@ load_dotenv(override=True)
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
 
+import db as risk_db
 from state import AgentState
 from steps import (
     step1_normalize,
@@ -249,6 +250,14 @@ def main() -> None:
         sys.exit(1)
 
     print(f"  → {_diff_summary(state)}")
+
+    # ── Persist extracted risks + diff to local queryable history ────────────
+    # Best-effort: a DB write failure should never abort an otherwise-successful
+    # analysis run, so it's logged as a warning rather than raised.
+    try:
+        risk_db.save_run(state)
+    except Exception as exc:
+        state.add_error(f"Failed to save risk history to {risk_db.DB_PATH}: {exc}")
 
     # ── Step 5: News Search ───────────────────────────────────────────────────
     try:

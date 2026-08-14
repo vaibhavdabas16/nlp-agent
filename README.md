@@ -195,6 +195,48 @@ precedent as a material risk.
 
 ---
 
+## Web UI
+
+A local browser frontend wraps the same chain and the risk history search —
+no separate build step, no npm.
+
+```bash
+uvicorn app:app --reload
+# open http://127.0.0.1:8000
+```
+
+Submitting a ticker streams live step-by-step progress (Server-Sent Events)
+identical to the CLI's `[n/6]` output, then renders the finished memo. The
+same page's search panel queries `outputs/risk_history.db` across every
+company you've analyzed. This is a local, single-user tool — the job store
+is in-memory and there's no auth — see `app.py` for the API
+(`POST /api/analyze`, `GET /api/analyze/{job_id}/events`, `GET /api/search`).
+
+---
+
+## Risk History Search
+
+Every run persists its extracted risks and diff verdicts to a local SQLite
+database (`outputs/risk_history.db`), scoped per run so risk IDs never
+collide across companies. This turns repeated single-ticker runs into a
+searchable history without needing to re-run the chain:
+
+```bash
+python agent.py AAPL
+python agent.py MSFT
+python agent.py TSLA
+
+python search.py "supply chain"
+python search.py "AI regulation" --verdict added
+python search.py "cybersecurity" --year 2024 --verdict materially_changed
+```
+
+Persistence happens right after Step 4 (the diff), so it's populated even if
+Step 5 or 6 later fail — a DB write failure is logged as a warning and never
+aborts the run. See `db.py` for the schema (`runs`, `risks`, `diff_items`).
+
+---
+
 ## Running Tests
 
 ```bash
@@ -240,8 +282,15 @@ Tests use `unittest.mock` to avoid hitting live APIs. No API keys required.
 ```
 sec-risk-delta-agent/
 ├── agent.py                     # CLI entry point
+├── app.py                       # FastAPI web app (same chain, browser UI)
 ├── state.py                     # AgentState Pydantic model + sub-models
 ├── llm_client.py                # Thin OpenAI wrapper (structured + text)
+├── db.py                        # SQLite risk history store (search across runs)
+├── search.py                    # CLI to query the risk history
+├── frontend/                    # Static HTML/CSS/JS served by app.py — no build step
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
 ├── requirements.txt
 ├── .env.example
 ├── steps/
@@ -257,9 +306,11 @@ sec-risk-delta-agent/
 │   ├── extract_risks_v1_DEPRECATED.md   # first attempt + iteration notes
 │   ├── diff_risks.md
 │   └── synthesize.md
-├── outputs/                     # generated memos and state dumps (gitignored)
+├── outputs/                     # generated memos, state dumps, risk_history.db (gitignored)
 └── tests/
     ├── conftest.py
     ├── test_edgar_fetch.py      # Step 2 unit tests (mocked HTTP)
-    └── test_full_chain.py       # End-to-end with mocked LLM + tools
+    ├── test_full_chain.py       # End-to-end with mocked LLM + tools
+    ├── test_db.py               # Risk history persistence + search
+    └── test_app.py              # FastAPI web layer: validation, routing, SSE helpers
 ```

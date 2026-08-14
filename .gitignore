@@ -30,6 +30,8 @@ htmlcov/
 outputs/*.md
 outputs/*.json
 outputs/*.jsonl
+outputs/*.db
+outputs/*.db-journal
 # Keep the cache directory but not its contents
 outputs/.cache/*.json
 

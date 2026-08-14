@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SEC 10-K Risk Factor Delta Agent</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="page-header">
+    <p class="eyebrow">SEC 10-K Analysis</p>
+    <h1>Risk Factor Delta Agent</h1>
+    <p class="subtitle">Diff a company's Risk Factors section across two consecutive 10-K filings, enriched with recent news evidence.</p>
+  </header>
+
+  <main>
+    <section id="analyze-section">
+      <form id="analyze-form" class="row">
+        <input
+          id="ticker-input"
+          type="text"
+          placeholder="Ticker or company name — AAPL, Tesla…"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="analyze-btn">Analyze</button>
+      </form>
+
+      <ol id="progress-list" class="progress-list" hidden></ol>
+
+      <div id="error-banner" class="banner banner-error" hidden></div>
+
+      <article id="memo-output" class="memo" hidden></article>
+    </section>
+
+    <section id="search-section">
+      <p class="eyebrow">Risk History</p>
+      <p class="hint">Search every company you've previously analyzed.</p>
+      <form id="search-form" class="row">
+        <input id="search-keyword" type="text" placeholder="Keyword — supply chain, AI regulation…" required />
+        <select id="search-verdict">
+          <option value="">Any verdict</option>
+          <option value="added">Added</option>
+          <option value="materially_changed">Materially changed</option>
+          <option value="removed">Removed</option>
+          <option value="unchanged">Unchanged</option>
+        </select>
+        <input id="search-year" type="text" placeholder="Year" size="6" />
+        <button type="submit" class="btn-quiet">Search</button>
+      </form>
+      <ul id="search-results" class="search-results"></ul>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
